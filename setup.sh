@@ -288,7 +288,7 @@ EOF
     write_vlan_static ens20.100 ens20 100 192.168.1.1/27
     write_vlan_static ens20.200 ens20 200 192.168.2.1/28
     # VLAN 999 is created as in the supplied шпаргалка; no IP was specified there.
-    write_vlan_static ens20.999 ens20 999
+    write_vlan_static ens20.999 ens20 999 192.168.3.1/29
     write_gre 172.16.1.2 172.16.2.2 10.10.10.1/30
     restart_network
 
@@ -395,6 +395,9 @@ configure_hq_srv() {
     write_eth_static ens18 192.168.1.2/27 192.168.1.1
     printf '%s\n' "nameserver 127.0.0.1" | write_file /etc/net/ifaces/ens18/resolv.conf 0644
     restart_network
+    if command -v resolvconf >/dev/null 2>&1; then
+        resolvconf -u
+    fi
     ensure_ssh_settings
 
     mkdir -p /etc/bind/zone
@@ -475,6 +478,9 @@ configure_br_srv() {
     write_eth_static ens18 192.168.5.2/28 192.168.5.1
     printf '%s\n' "nameserver 192.168.1.2" | write_file /etc/net/ifaces/ens18/resolv.conf 0644
     restart_network
+    if command -v resolvconf >/dev/null 2>&1; then
+        resolvconf -u
+    fi
     ensure_ssh_settings
 }
 
